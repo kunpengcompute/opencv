@@ -21,9 +21,9 @@ OpenCV 是一个开源的计算机视觉库，提供丰富的图像和视频处�
         ├── installation_guide.md                     # 安装指南
         ├── quick_start.md                            # 快速入门    
         └── LICENSE                                   # 文档许可证    
-├── 0000-opencv_4.10.0-optimize-v1.0.0.patch          # 函数优化补丁
 ├── 0001-opencv_4.10.0-optimize-core-v1.0.1.patch     # core模块优化补丁
 ├── 0002-opencv_4.10.0-optimize-imgproc-v1.0.1.patch  # imgproc模块优化补丁
+├── 0003-opencv_4.10.0-optimize-v1.0.0.patch          # 函数优化补丁
 ├── LICENSE                                           # 开源许可证
 └── README.md                                         # 项目说明文档
 ```

@@ -1,5 +1,5 @@
 diff -Naur org/opencv/modules/core/src/arithm.cpp opencv/modules/core/src/arithm.cpp
---- org/opencv/modules/core/src/arithm.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/core/src/arithm.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/arithm.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -356,9 +356,56 @@
  }
@@ -71,7 +71,7 @@ diff -Naur org/opencv/modules/core/src/arithm.cpp opencv/modules/core/src/arithm
  
      BinaryFuncC f = (BinaryFuncC)GET_OPTIMIZED(cv::hal::or8u);
 diff -Naur org/opencv/modules/core/src/convert.dispatch.cpp opencv/modules/core/src/convert.dispatch.cpp
---- org/opencv/modules/core/src/convert.dispatch.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/core/src/convert.dispatch.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/convert.dispatch.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -245,8 +245,60 @@
  }
@@ -135,7 +135,7 @@ diff -Naur org/opencv/modules/core/src/convert.dispatch.cpp opencv/modules/core/
  
      if (empty())
 diff -Naur org/opencv/modules/core/src/copy.cpp opencv/modules/core/src/copy.cpp
---- org/opencv/modules/core/src/copy.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/core/src/copy.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/copy.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -1017,10 +1017,70 @@
  }
@@ -209,7 +209,7 @@ diff -Naur org/opencv/modules/core/src/copy.cpp opencv/modules/core/src/copy.cpp
  
      CV_Assert( top >= 0 && bottom >= 0 && left >= 0 && right >= 0 && _src.dims() <= 2);
 diff -Naur org/opencv/modules/core/src/count_non_zero.dispatch.cpp opencv/modules/core/src/count_non_zero.dispatch.cpp
---- org/opencv/modules/core/src/count_non_zero.dispatch.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/core/src/count_non_zero.dispatch.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/count_non_zero.dispatch.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -116,8 +116,40 @@
  }
@@ -253,7 +253,7 @@ diff -Naur org/opencv/modules/core/src/count_non_zero.dispatch.cpp opencv/module
  
      int type = _src.type(), cn = CV_MAT_CN(type);
 diff -Naur org/opencv/modules/core/src/matrix_transform.cpp opencv/modules/core/src/matrix_transform.cpp
---- org/opencv/modules/core/src/matrix_transform.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/core/src/matrix_transform.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/matrix_transform.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -245,9 +245,135 @@
  }
@@ -392,7 +392,7 @@ diff -Naur org/opencv/modules/core/src/matrix_transform.cpp opencv/modules/core/
  
      int type = _src.type(), esz = CV_ELEM_SIZE(type);
 diff -Naur org/opencv/modules/core/src/merge.dispatch.cpp opencv/modules/core/src/merge.dispatch.cpp
---- org/opencv/modules/core/src/merge.dispatch.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/core/src/merge.dispatch.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/merge.dispatch.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -257,10 +257,105 @@
  }
@@ -500,8 +500,19 @@ diff -Naur org/opencv/modules/core/src/merge.dispatch.cpp opencv/modules/core/sr
  
      CV_OCL_RUN(_mv.isUMatVector() && _dst.isUMat(),
                 ocl_merge(_mv, _dst))
+diff -Naur org/opencv/modules/core/src/parallel.cpp opencv/modules/core/src/parallel.cpp
+--- org/opencv/modules/core/src/parallel.cpp	2026-06-24 12:30:39.950659531 +0800
++++ opencv/modules/core/src/parallel.cpp	2026-07-02 10:51:32.607273061 +0800
+@@ -77,6 +77,7 @@
+ #endif
+ 
+ #ifdef _OPENMP
++    #define HAVE_OPENMP
+ #endif
+ 
+ #ifdef __APPLE__
 diff -Naur org/opencv/modules/imgproc/src/color.cpp opencv/modules/imgproc/src/color.cpp
---- org/opencv/modules/imgproc/src/color.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/imgproc/src/color.cpp	2026-07-01 16:35:28.724550889 +0800
 +++ opencv/modules/imgproc/src/color.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -189,8 +189,178 @@
  //                                   The main function                                  //
@@ -683,7 +694,7 @@ diff -Naur org/opencv/modules/imgproc/src/color.cpp opencv/modules/imgproc/src/c
  
      CV_Assert(!_src.empty());
 diff -Naur org/opencv/modules/imgproc/src/imgwarp.cpp opencv/modules/imgproc/src/imgwarp.cpp
---- org/opencv/modules/imgproc/src/imgwarp.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/imgproc/src/imgwarp.cpp	2026-07-01 16:35:28.724550889 +0800
 +++ opencv/modules/imgproc/src/imgwarp.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -55,7 +55,7 @@
  #include "opencv2/core/openvx/ovx_defs.hpp"
@@ -1508,116 +1519,123 @@ diff -Naur org/opencv/modules/imgproc/src/imgwarp.cpp opencv/modules/imgproc/src
  
      int interpolation = flags & INTER_MAX;
 diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgproc/src/morph.dispatch.cpp
---- org/opencv/modules/imgproc/src/morph.dispatch.cpp	2026-06-24 12:31:00.331950475 +0800
-+++ opencv/modules/imgproc/src/morph.dispatch.cpp	2026-06-16 11:38:58.142160550 +0800
-@@ -1098,11 +1098,159 @@
+--- org/opencv/modules/imgproc/src/morph.dispatch.cpp	2026-07-01 16:35:28.724550889 +0800
++++ opencv/modules/imgproc/src/morph.dispatch.cpp	2026-07-02 10:52:04.653420029 +0800
+@@ -1008,10 +1008,29 @@
+ 
+     Mat src_mat = _src.getMat();
+     Mat kernel = _kernel.getMat();
++    Size ksize = !kernel.empty() ? kernel.size() : Size(3,3);
++    anchor = normalizeAnchor(anchor, ksize);
+ 
+-    if (anchor.x == -1 && anchor.y == -1)
++    if (iterations == 0 || ksize.width * ksize.height == 1)
+     {
+-        anchor = Point(kernel.cols / 2, kernel.rows / 2);
++        _src.copyTo(_dst);
++        return;
++    }
++
++    if (kernel.empty())
++    {
++        kernel = getStructuringElement(MORPH_RECT, Size(1+iterations*2, 1+iterations*2));
++        anchor = Point(iterations, iterations);
++        iterations = 1;
++    }
++    else if (iterations > 1 && countNonZero(kernel) == kernel.rows*kernel.cols)
++    {
++        anchor = Point(anchor.x*iterations, anchor.y*iterations);
++        kernel = getStructuringElement(MORPH_RECT,
++                                       Size(ksize.width + (iterations-1)*(ksize.width-1),
++                                            ksize.height + (iterations-1)*(ksize.height-1)),
++                                       anchor);
++        iterations = 1;
+     }
+ 
+     struct Offset
+@@ -1049,7 +1068,10 @@
+         int cols_bytes = dst_mat.cols * cn;
+         int p_step = (int)padded.step;
+ 
+-#pragma omp parallel for schedule(static) num_threads(getenvT("KCV_ERODE_T", 32))
++        int nthreads = getenvT("KCV_ERODE_T", adaptiveNumThreads(rows, cols_bytes / cn));
++        nthreads = std::min(nthreads, cv::getNumThreads());
++        nthreads = std::max(nthreads, 1);
++#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 4)
+         for (int i = 0; i < rows; i++)
+         {
+             const uchar *p_row_base = padded.ptr<uchar>(i + top) + (left * cn);
+@@ -1098,11 +1120,137 @@
      morphOp( MORPH_ERODE, src, dst, kernel, anchor, iterations, borderType, borderValue );
  }
  
-+static uchar mGetPixel(const Mat &src, int x, int y, int borderType, uchar borderValue)
-+{
-+    int rows = src.rows;
-+    int cols = src.cols;
-+    int cn = src.channels();
-+    if (x < 0 || y < 0 || x >= rows || y >= cols * cn) {
-+        if (borderType == 0) {  // Border constant
-+            return borderValue;
-+        } else if (borderType == 1) {  // Border replicate
-+            x = std::min(std::max(x, 0), rows - 1);
-+            y = std::min(std::max(y, 0), cols * cn - 1);
-+        }
-+    }
-+    return src.data[x * cols * cn + y];
-+}
-+
 +static void dilate_common(
-+    const Mat &_src, Mat &_dst, Mat &kernel, Point anchor, int borderType, uchar borderValue)
++    const Mat &_src, Mat &_dst, const Mat &kernel, Point anchor, int borderType, uchar borderValue)
 +{
-+    int height = _src.rows;
-+    int width = _src.cols;
-+    const int kRows = kernel.rows;
-+    const int kCols = kernel.cols;
-+    const int cn = _src.channels();
-+    if (anchor.x == -1 && anchor.y == -1) {
-+        anchor = Point(kCols / 2, kRows / 2);  // 2 计算核中心位置
++    if (anchor.x == -1 && anchor.y == -1)
++    {
++        anchor = Point(kernel.cols / 2, kernel.rows / 2);
 +    }
-+    uchar *src = _src.data;
-+    uchar *dst = _dst.data;
-+    int tmpwidth = width * cn;
-+#pragma omp parallel for schedule(auto) num_threads(32)
-+    for (int i = 0; i < height; i++) {
++
++    struct Offset
++    {
++        int dy, dx_cn;
++    };
++    std::vector<Offset> offsets;
++    int cn = _src.channels();
++    for (int i = 0; i < kernel.rows; i++)
++    {
++        const uchar *kptr = kernel.ptr<uchar>(i);
++        for (int j = 0; j < kernel.cols; j++)
++        {
++            if (kptr[j] != 0)
++            {
++                offsets.push_back({i - anchor.y, (j - anchor.x) * cn});
++            }
++        }
++    }
++
++    int top = anchor.y;
++    int bottom = kernel.rows - anchor.y - 1;
++    int left = anchor.x;
++    int right = kernel.cols - anchor.x - 1;
++
++    Mat padded;
++    copyMakeBorder(_src, padded, top, bottom, left, right, borderType, Scalar(borderValue));
++
++    int rows = _dst.rows;
++    int cols_bytes = _dst.cols * cn;
++    int p_step = (int)padded.step;
++
++    const int nthreads = adaptiveNumThreads(rows, cols_bytes / cn);
++#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 4)
++    for (int i = 0; i < rows; i++)
++    {
++        const uchar *p_row_base = padded.ptr<uchar>(i + top) + (left * cn);
++        uchar *d_ptr = _dst.ptr<uchar>(i);
++
 +        int j = 0;
-+        int tmp = i * tmpwidth;
-+        if (j == 0) {  // 左边界
-+            for (int k = 0; k < 16; k++) {  // 16 一次处理16个数据
-+                uchar maxVal = 0;
-+                for (int ki = 0; ki < kRows; ki++) {
-+                    for (int kj = 0; kj < kCols; kj++) {
-+                        if (kernel.data[ki * kCols + kj] == 1) {
-+                            int xi = i + ki - anchor.x;
-+                            int yj = j + k + (kj - anchor.y) * cn;
-+                            if ((xi < 0) || (yj < 0) || (xi >= height) || (yj >= tmpwidth)) {
-+                                maxVal = max(maxVal, borderValue);
-+                            } else {
-+                                maxVal = max(maxVal, src[xi * tmpwidth + yj]);
-+                            }
-+                            maxVal = max(maxVal, mGetPixel(_src, xi, yj, 0, 0));
-+                        }
-+                    }
-+                }
-+                dst[tmp + j + k] = maxVal;
++        for (; j <= cols_bytes - 16; j += 16)
++        {
++            uint8x16_t max_v = vdupq_n_u8(0);
++            for (const auto &off : offsets)
++            {
++                uint8x16_t data = vld1q_u8(p_row_base + off.dy * p_step + j + off.dx_cn);
++                max_v = vmaxq_u8(max_v, data);
 +            }
++            vst1q_u8(d_ptr + j, max_v);
 +        }
-+        for (j = 16; j < tmpwidth - 16; j += 16) {  // 16 一次加载16个数据
-+            int idx = tmp + j;
-+            uint8x16_t current = vld1q_u8(&src[idx]);
-+                for (int ki = 0; ki < kRows; ki++) {
-+                    for (int kj = 0; kj < kCols; kj++) {
-+                        if (kernel.data[ki * kCols + kj] == 1) {
-+                            int xi = i + ki - anchor.x;
-+                            int yj = j + (kj - anchor.y) * cn;
-+                            int tmpidx = xi * tmpwidth + yj;
-+                            if (xi < 0 || yj < 0 || xi >= height || yj + 16 > tmpwidth) {  // 16 边界判断
-+                            } else {
-+                                current = vmaxq_u8(current, vld1q_u8(&src[tmpidx]));
-+                            }
-+                        }
-+                    }
-+                }
-+                vst1q_u8(&dst[idx], current);
-+        }
-+        if (j == tmpwidth - 16) {  // 16 右边界
-+            for (int k = 0; k < 16; k++) {  // 16 一次处理16个数据
-+                uchar maxVal = 0;
-+                for (int ki = 0; ki < kRows; ki++) {
-+                    for (int kj = 0; kj < kCols; kj++) {
-+                        if (kernel.data[ki * kCols + kj] == 1) {
-+                            int xi = i + ki - anchor.x;
-+                            int yj = j + k + (kj - anchor.y) * cn;
-+                            if ((xi < 0) || (yj < 0) || (xi >= height) || (yj >= tmpwidth)) {
-+                                maxVal = max(maxVal, borderValue);
-+                            } else {
-+                                maxVal = max(maxVal, src[xi * tmpwidth + yj]);
-+                            }
-+                            maxVal = max(maxVal, mGetPixel(_src, xi, yj, 0, 0));
-+                        }
-+                    }
-+                }
-+                dst[tmp + j + k] = maxVal;
++
++        for (; j < cols_bytes; j++)
++        {
++            uchar max_v = 0;
++            for (const auto &off : offsets)
++            {
++                uchar val = *(p_row_base + off.dy * p_step + j + off.dx_cn);
++                if (val > max_v)
++                    max_v = val;
 +            }
-+        }
-+        for (; j < tmpwidth; j++) {  // 剩余部分
-+            uchar maxVal = 0;
-+            for (int ki = 0; ki < kRows; ki++) {
-+                for (int kj = 0; kj < kCols; kj++) {
-+                    if (kernel.data[ki * kCols + kj] == 1) {
-+                        int xi = i + ki - anchor.x;
-+                        int yj = j + (kj - anchor.y) * cn;
-+                        maxVal = max(maxVal, mGetPixel(_src, xi, yj, borderType, borderValue));
-+                    }
-+                }
-+            }
-+            _dst.data[tmp + j] = maxVal;
++            d_ptr[j] = max_v;
 +        }
 +    }
 +}
@@ -1636,25 +1654,40 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
 +    }
 +
 +    Mat srcMat = _src.getMat();
-+
-+    _dst.create(srcMat.size(), srcMat.type());
-+    Mat dstMat = _dst.getMat();
 +    Mat kernelMat = kernel.getMat();
++    Size ksize = !kernelMat.empty() ? kernelMat.size() : Size(3,3);
++    anchor = normalizeAnchor(anchor, ksize);
 +
-+    if (iterations == 1) {
-+        dilate_common(srcMat, dstMat, kernelMat, anchor, borderType, static_cast<uchar>(borderValue[0]));
++    if (iterations == 0 || ksize.width * ksize.height == 1)
++    {
++        _src.copyTo(_dst);
 +        return 0;
 +    }
-+    Mat tmp(srcMat.size(), srcMat.type());
-+    std::stack<Mat> mStack;
-+    dilate_common(srcMat, tmp, kernelMat, anchor, borderType, static_cast<uchar>(borderValue[0]));
-+    mStack.push(tmp);
-+    for (int i = 1; i < iterations; i++) {
-+        Mat a = mStack.top();
-+        mStack.pop();
-+        Mat b = i == (iterations - 1)?dstMat:Mat(srcMat.size(), srcMat.type());
-+        dilate_common(a, b, kernelMat, anchor, borderType, static_cast<uchar>(borderValue[0]));
-+        mStack.push(b);
++
++    if (kernelMat.empty())
++    {
++        kernelMat = getStructuringElement(MORPH_RECT, Size(1+iterations*2, 1+iterations*2));
++        anchor = Point(iterations, iterations);
++        iterations = 1;
++    }
++    else if (iterations > 1 && countNonZero(kernelMat) == kernelMat.rows*kernelMat.cols)
++    {
++        anchor = Point(anchor.x*iterations, anchor.y*iterations);
++        kernelMat = getStructuringElement(MORPH_RECT,
++                                          Size(ksize.width + (iterations-1)*(ksize.width-1),
++                                               ksize.height + (iterations-1)*(ksize.height-1)),
++                                          anchor);
++        iterations = 1;
++    }
++
++    uchar bv = static_cast<uchar>(borderValue[0]);
++    Mat current_src = srcMat;
++    for (int iter = 0; iter < iterations; iter++)
++    {
++        _dst.create(srcMat.size(), srcMat.type());
++        Mat dstMat = _dst.getMat();
++        dilate_common(current_src, dstMat, kernelMat, anchor, borderType, bv);
++        current_src = dstMat;
 +    }
 +    return 0;
 +}
@@ -1663,19 +1696,19 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
                   Point anchor, int iterations,
                   int borderType, const Scalar& borderValue )
  {
-+    int retcode = kcv_dilate(src, dst, kernel, anchor, iterations, borderType, borderValue);
++    int retcode = kcv_dilate(src, dst, kernel, anchor, iterations, borderType, borderValue == morphologyDefaultBorderValue() ? Scalar(0, 0, 0) : borderValue);
 +    if (retcode == 0 || retcode == 1) {
 +        return;
 +    }
      CV_INSTRUMENT_REGION();
  
      CV_Assert(!src.empty());
-@@ -1240,10 +1388,50 @@
+@@ -1240,10 +1388,106 @@
  #endif
  #endif
  
 +static int kcv_morphologyEx(InputArray _src, OutputArray _dst, int op, InputArray _kernel, Point anchor, int iterations,
-+    int borderType = BORDER_CONSTANT, const Scalar &borderValue = 0)
++    int borderType = BORDER_CONSTANT, const Scalar &borderValue = morphologyDefaultBorderValue())
 +{
 +    if (_src.empty()) {
 +        return 1;
@@ -1686,24 +1719,80 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
 +    if (borderType != BORDER_CONSTANT) {
 +        return 2;
 +    }
++    Mat kernel = _kernel.getMat();
++    if (kernel.empty())
++    {
++        kernel = getStructuringElement(MORPH_RECT, Size(3,3), Point(1,1));
++    }
++    Size ksize = kernel.size();
++    anchor = normalizeAnchor(anchor, ksize);
++    Scalar erodeBv = borderValue == morphologyDefaultBorderValue() ? Scalar(255, 255, 255) : borderValue;
++    Scalar dilateBv = borderValue == morphologyDefaultBorderValue() ? Scalar(0, 0, 0) : borderValue;
 +    Mat src = _src.getMat();
 +    _dst.create(src.size(), src.type());
 +    Mat dst = _dst.getMat();
-+    Mat tmp(src.size(), src.type());
++    Mat temp(src.size(), src.type());
 +    switch (op) {
 +        case MORPH_ERODE:
-+            kcv_erode(src, dst, _kernel, anchor, iterations, borderType, borderValue);
++            kcv_erode(src, dst, kernel, anchor, iterations, borderType, erodeBv);
 +            break;
 +        case MORPH_DILATE:
-+            kcv_dilate(src, dst, _kernel, anchor, iterations, borderType, borderValue);
++            kcv_dilate(src, dst, kernel, anchor, iterations, borderType, dilateBv);
 +            break;
 +        case MORPH_OPEN:
-+            kcv_erode(src, tmp, _kernel, anchor, iterations, borderType, borderValue);
-+            kcv_dilate(tmp, dst, _kernel, anchor, iterations, borderType, borderValue);
++            kcv_erode(src, temp, kernel, anchor, iterations, borderType, erodeBv);
++            kcv_dilate(temp, dst, kernel, anchor, iterations, borderType, dilateBv);
 +            break;
 +        case MORPH_CLOSE:
-+            kcv_dilate(src, tmp, _kernel, anchor, iterations, borderType, borderValue);
-+            kcv_erode(tmp, dst, _kernel, anchor, iterations, borderType, borderValue);
++            kcv_dilate(src, temp, kernel, anchor, iterations, borderType, dilateBv);
++            kcv_erode(temp, dst, kernel, anchor, iterations, borderType, erodeBv);
++            break;
++        case MORPH_GRADIENT:
++            kcv_erode( src, temp, kernel, anchor, iterations, borderType, erodeBv );
++            kcv_dilate( src, dst, kernel, anchor, iterations, borderType, dilateBv );
++            dst -= temp;
++            break;
++        case MORPH_TOPHAT:
++            if( src.data != dst.data )
++                temp = dst;
++            kcv_erode( src, temp, kernel, anchor, iterations, borderType, erodeBv );
++            kcv_dilate( temp, temp, kernel, anchor, iterations, borderType, dilateBv );
++            dst = src - temp;
++            break;
++        case MORPH_BLACKHAT:
++            if( src.data != dst.data )
++                temp = dst;
++            kcv_dilate( src, temp, kernel, anchor, iterations, borderType, dilateBv );
++            kcv_erode( temp, temp, kernel, anchor, iterations, borderType, erodeBv );
++            dst = temp - src;
++            break;
++        case MORPH_HITMISS:
++            CV_Assert(src.type() == CV_8UC1);
++            if(countNonZero(kernel) <=0)
++            {
++                src.copyTo(dst);
++                break;
++            }
++            {
++                Mat k1, k2, e1, e2;
++                k1 = (kernel == 1);
++                k2 = (kernel == -1);
++
++                if (countNonZero(k1) <= 0)
++                    e1 = Mat(src.size(), src.type(), Scalar(255));
++                else
++                    kcv_erode(src, e1, k1, anchor, iterations, borderType, erodeBv);
++
++                if (countNonZero(k2) <= 0)
++                    e2 = Mat(src.size(), src.type(), Scalar(255));
++                else
++                {
++                    Mat src_complement;
++                    bitwise_not(src, src_complement);
++                    kcv_erode(src_complement, e2, k2, anchor, iterations, borderType, erodeBv);
++                }
++                dst = e1 & e2;
++            }
 +            break;
 +        default:
 +            CV_Error(cv::Error::StsBadArg, "unknown morphological operation");
@@ -1715,16 +1804,35 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
                         InputArray _kernel, Point anchor, int iterations,
                         int borderType, const Scalar& borderValue )
  {
-+    int retcode = kcv_morphologyEx(_src, _dst, op, _kernel, anchor, iterations);
++    int retcode = kcv_morphologyEx(_src, _dst, op, _kernel, anchor, iterations, borderType, borderValue);
 +    if (retcode == 0 || retcode == 1)
 +        return;
      CV_INSTRUMENT_REGION();
  
      CV_Assert(!_src.empty());
+diff -Naur org/opencv/modules/imgproc/src/precomp.hpp opencv/modules/imgproc/src/precomp.hpp
+--- org/opencv/modules/imgproc/src/precomp.hpp	2026-06-24 12:30:39.994662318 +0800
++++ opencv/modules/imgproc/src/precomp.hpp	2026-07-02 10:51:32.607273061 +0800
+@@ -124,6 +124,15 @@
+ CV_EXPORTS
+ cv::Mutex& getInitializationMutex();  // defined in core module
+ 
++static inline int adaptiveNumThreads(int rows, int cols)
++{
++    int nprocs = cv::getNumThreads();
++    if (nprocs <= 0)
++        nprocs = 1;
++    int by_work = (int)((int64)rows * cols >> 16);
++    return std::min(nprocs, std::max(by_work, 1));
++}
++
+ }  // namespace cv
+ 
+ #endif /*__OPENCV_PRECOMP_H__*/
 diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/resize.cpp
---- org/opencv/modules/imgproc/src/resize.cpp	2026-06-24 12:31:00.331950475 +0800
-+++ opencv/modules/imgproc/src/resize.cpp	2026-06-12 14:49:06.244120037 +0800
-@@ -4142,9 +4142,828 @@
+--- org/opencv/modules/imgproc/src/resize.cpp	2026-07-01 16:35:28.724550889 +0800
++++ opencv/modules/imgproc/src/resize.cpp	2026-07-02 10:51:32.607273061 +0800
+@@ -4142,9 +4142,834 @@
  
  //==================================================================================================
  
@@ -1754,6 +1862,8 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +{
 +    return x >= a ? (x < b ? x : b - 1) : a;
 +}
++
++
 +static inline void _interpolateCubic(float x, float *coeffs)
 +{
 +    const float A = -0.75f;
@@ -2080,7 +2190,9 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +        int cn = src.channels();
 +        int bufstep = (int)alignSize(dsize.width, 16);
 +
-+#pragma omp parallel num_threads(20)
++        const int nthreads = adaptiveNumThreads(range.end - range.start, dsize.width);
++
++#pragma omp parallel num_threads(nthreads)
 +        {
 +            HResize hresize;
 +            VResize vresize;
@@ -2174,7 +2286,8 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +        Size ssize = src.size();
 +        Size dsize = dst.size();
 +        int pix_size = (int)src.elemSize();
-+#pragma omp parallel for num_threads(12)
++        const int nthreads = adaptiveNumThreads(range.end - range.start, dsize.width);
++#pragma omp parallel for num_threads(nthreads)
 +        for (int y = range.start; y < range.end; y++) {
 +            int x = 0;
 +            int _sy = (ify * y + ify0) >> 16;
@@ -2268,7 +2381,8 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +        Size ssize = src.size();
 +        Size dsize = dst.size();
 +        int pix_size = (int)src.elemSize();
-+#pragma omp parallel for num_threads(12)
++        const int nthreads = adaptiveNumThreads(range.end - range.start, dsize.width);
++#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 4)
 +        for (int y = range.start; y < range.end; y++) {
 +            int x = 0;
 +            int _sy = cvFloor(ify * y);
@@ -2554,7 +2668,7 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
  
      Size ssize = _src.size();
 diff -Naur org/opencv/modules/imgproc/src/shapedescr.cpp opencv/modules/imgproc/src/shapedescr.cpp
---- org/opencv/modules/imgproc/src/shapedescr.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/imgproc/src/shapedescr.cpp	2026-07-01 16:35:28.724550889 +0800
 +++ opencv/modules/imgproc/src/shapedescr.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -304,9 +304,43 @@
      return perimeter;
@@ -2601,7 +2715,7 @@ diff -Naur org/opencv/modules/imgproc/src/shapedescr.cpp opencv/modules/imgproc/
  
      Mat contour = _contour.getMat();
 diff -Naur org/opencv/modules/imgproc/src/smooth.dispatch.cpp opencv/modules/imgproc/src/smooth.dispatch.cpp
---- org/opencv/modules/imgproc/src/smooth.dispatch.cpp	2026-06-24 12:31:00.331950475 +0800
+--- org/opencv/modules/imgproc/src/smooth.dispatch.cpp	2026-07-01 16:35:28.724550889 +0800
 +++ opencv/modules/imgproc/src/smooth.dispatch.cpp	2026-06-12 14:49:06.244120037 +0800
 @@ -608,10 +608,801 @@
      return isValid;
@@ -3406,9 +3520,9 @@ diff -Naur org/opencv/modules/imgproc/src/smooth.dispatch.cpp opencv/modules/img
  
      CV_Assert(!_src.empty());
 diff -Naur org/opencv/modules/imgproc/src/thresh.cpp opencv/modules/imgproc/src/thresh.cpp
---- org/opencv/modules/imgproc/src/thresh.cpp	2026-06-24 12:31:00.331950475 +0800
-+++ opencv/modules/imgproc/src/thresh.cpp	2026-06-12 14:49:06.244120037 +0800
-@@ -1537,8 +1537,105 @@
+--- org/opencv/modules/imgproc/src/thresh.cpp	2026-07-01 16:35:28.724550889 +0800
++++ opencv/modules/imgproc/src/thresh.cpp	2026-07-02 10:51:32.607273061 +0800
+@@ -1537,8 +1537,107 @@
  
  }
  
@@ -3430,7 +3544,8 @@ diff -Naur org/opencv/modules/imgproc/src/thresh.cpp opencv/modules/imgproc/src/
 +    constexpr int neonStep = 4;  // 4 128/32
 +    constexpr int unrollFactor = 4;  // 循环展开因子
 +    constexpr int neontmp = neonStep * unrollFactor;
-+#pragma omp parallel for schedule(auto) num_threads(48)
++    const int nthreads = adaptiveNumThreads(src.rows, src.cols * src.channels());
++#pragma omp parallel for schedule(static) num_threads(nthreads)
 +    for (int i = 0; i <= len - neontmp; i += neontmp) {
 +        float32x4_t v_src0 = vld1q_f32(srcptr + i + 0 * neonStep);
 +        uint32x4_t v_mask0 = vcgtq_f32(v_src0, v_thresh);
@@ -3473,7 +3588,8 @@ diff -Naur org/opencv/modules/imgproc/src/thresh.cpp opencv/modules/imgproc/src/
 +    uint8x16_t v_thresh = vdupq_n_u8(uThresh);
 +    uint8x16_t v_maxval = vdupq_n_u8(uMaxval);
 +    constexpr int neonStep = 16;  // 16 128/8
-+#pragma omp parallel for num_threads(20)
++    const int nthreads = adaptiveNumThreads(src.rows, src.cols * src.channels());
++#pragma omp parallel for schedule(static) num_threads(nthreads)
 +    for (int i = 0; i <= len - neonStep; i += neonStep) {
 +        uint8x16_t v_src = vld1q_u8(srcptr + i);
 +        v_src = vcltq_u8(v_thresh, v_src);
