@@ -500,6 +500,17 @@ diff -Naur org/opencv/modules/core/src/merge.dispatch.cpp opencv/modules/core/sr
  
      CV_OCL_RUN(_mv.isUMatVector() && _dst.isUMat(),
                 ocl_merge(_mv, _dst))
+diff -Naur org/opencv/modules/core/src/parallel.cpp opencv/modules/core/src/parallel.cpp
+--- org/opencv/modules/core/src/parallel.cpp	2026-06-24 12:30:39.950659531 +0800
++++ opencv/modules/core/src/parallel.cpp	2026-07-02 10:51:32.607273061 +0800
+@@ -77,6 +77,7 @@
+ #endif
+ 
+ #ifdef _OPENMP
++    #define HAVE_OPENMP
+ #endif
+ 
+ #ifdef __APPLE__
 diff -Naur org/opencv/modules/imgproc/src/color.cpp opencv/modules/imgproc/src/color.cpp
 --- org/opencv/modules/imgproc/src/color.cpp	2026-07-01 16:35:28.724550889 +0800
 +++ opencv/modules/imgproc/src/color.cpp	2026-06-12 14:49:06.244120037 +0800
@@ -1509,7 +1520,7 @@ diff -Naur org/opencv/modules/imgproc/src/imgwarp.cpp opencv/modules/imgproc/src
      int interpolation = flags & INTER_MAX;
 diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgproc/src/morph.dispatch.cpp
 --- org/opencv/modules/imgproc/src/morph.dispatch.cpp	2026-07-01 16:35:28.724550889 +0800
-+++ opencv/modules/imgproc/src/morph.dispatch.cpp	2026-07-01 16:28:59.714364628 +0800
++++ opencv/modules/imgproc/src/morph.dispatch.cpp	2026-07-02 10:52:04.653420029 +0800
 @@ -1008,10 +1008,29 @@
  
      Mat src_mat = _src.getMat();
@@ -1542,7 +1553,19 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
      }
  
      struct Offset
-@@ -1098,11 +1117,136 @@
+@@ -1049,7 +1068,10 @@
+         int cols_bytes = dst_mat.cols * cn;
+         int p_step = (int)padded.step;
+ 
+-#pragma omp parallel for schedule(static) num_threads(getenvT("KCV_ERODE_T", 32))
++        int nthreads = getenvT("KCV_ERODE_T", adaptiveNumThreads(rows, cols_bytes / cn));
++        nthreads = std::min(nthreads, cv::getNumThreads());
++        nthreads = std::max(nthreads, 1);
++#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 4)
+         for (int i = 0; i < rows; i++)
+         {
+             const uchar *p_row_base = padded.ptr<uchar>(i + top) + (left * cn);
+@@ -1098,11 +1120,137 @@
      morphOp( MORPH_ERODE, src, dst, kernel, anchor, iterations, borderType, borderValue );
  }
  
@@ -1584,7 +1607,8 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
 +    int cols_bytes = _dst.cols * cn;
 +    int p_step = (int)padded.step;
 +
-+#pragma omp parallel for schedule(auto) num_threads(32)
++    const int nthreads = adaptiveNumThreads(rows, cols_bytes / cn);
++#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 4)
 +    for (int i = 0; i < rows; i++)
 +    {
 +        const uchar *p_row_base = padded.ptr<uchar>(i + top) + (left * cn);
@@ -1679,7 +1703,7 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
      CV_INSTRUMENT_REGION();
  
      CV_Assert(!src.empty());
-@@ -1240,10 +1384,106 @@
+@@ -1240,10 +1388,106 @@
  #endif
  #endif
  
@@ -1786,10 +1810,29 @@ diff -Naur org/opencv/modules/imgproc/src/morph.dispatch.cpp opencv/modules/imgp
      CV_INSTRUMENT_REGION();
  
      CV_Assert(!_src.empty());
+diff -Naur org/opencv/modules/imgproc/src/precomp.hpp opencv/modules/imgproc/src/precomp.hpp
+--- org/opencv/modules/imgproc/src/precomp.hpp	2026-06-24 12:30:39.994662318 +0800
++++ opencv/modules/imgproc/src/precomp.hpp	2026-07-02 10:51:32.607273061 +0800
+@@ -124,6 +124,15 @@
+ CV_EXPORTS
+ cv::Mutex& getInitializationMutex();  // defined in core module
+ 
++static inline int adaptiveNumThreads(int rows, int cols)
++{
++    int nprocs = cv::getNumThreads();
++    if (nprocs <= 0)
++        nprocs = 1;
++    int by_work = (int)((int64)rows * cols >> 16);
++    return std::min(nprocs, std::max(by_work, 1));
++}
++
+ }  // namespace cv
+ 
+ #endif /*__OPENCV_PRECOMP_H__*/
 diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/resize.cpp
 --- org/opencv/modules/imgproc/src/resize.cpp	2026-07-01 16:35:28.724550889 +0800
-+++ opencv/modules/imgproc/src/resize.cpp	2026-06-12 14:49:06.244120037 +0800
-@@ -4142,9 +4142,828 @@
++++ opencv/modules/imgproc/src/resize.cpp	2026-07-02 10:51:32.607273061 +0800
+@@ -4142,9 +4142,834 @@
  
  //==================================================================================================
  
@@ -1819,6 +1862,8 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +{
 +    return x >= a ? (x < b ? x : b - 1) : a;
 +}
++
++
 +static inline void _interpolateCubic(float x, float *coeffs)
 +{
 +    const float A = -0.75f;
@@ -2145,7 +2190,9 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +        int cn = src.channels();
 +        int bufstep = (int)alignSize(dsize.width, 16);
 +
-+#pragma omp parallel num_threads(20)
++        const int nthreads = adaptiveNumThreads(range.end - range.start, dsize.width);
++
++#pragma omp parallel num_threads(nthreads)
 +        {
 +            HResize hresize;
 +            VResize vresize;
@@ -2239,7 +2286,8 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +        Size ssize = src.size();
 +        Size dsize = dst.size();
 +        int pix_size = (int)src.elemSize();
-+#pragma omp parallel for num_threads(12)
++        const int nthreads = adaptiveNumThreads(range.end - range.start, dsize.width);
++#pragma omp parallel for num_threads(nthreads)
 +        for (int y = range.start; y < range.end; y++) {
 +            int x = 0;
 +            int _sy = (ify * y + ify0) >> 16;
@@ -2333,7 +2381,8 @@ diff -Naur org/opencv/modules/imgproc/src/resize.cpp opencv/modules/imgproc/src/
 +        Size ssize = src.size();
 +        Size dsize = dst.size();
 +        int pix_size = (int)src.elemSize();
-+#pragma omp parallel for num_threads(12)
++        const int nthreads = adaptiveNumThreads(range.end - range.start, dsize.width);
++#pragma omp parallel for num_threads(nthreads) schedule(dynamic, 4)
 +        for (int y = range.start; y < range.end; y++) {
 +            int x = 0;
 +            int _sy = cvFloor(ify * y);
@@ -3472,8 +3521,8 @@ diff -Naur org/opencv/modules/imgproc/src/smooth.dispatch.cpp opencv/modules/img
      CV_Assert(!_src.empty());
 diff -Naur org/opencv/modules/imgproc/src/thresh.cpp opencv/modules/imgproc/src/thresh.cpp
 --- org/opencv/modules/imgproc/src/thresh.cpp	2026-07-01 16:35:28.724550889 +0800
-+++ opencv/modules/imgproc/src/thresh.cpp	2026-06-12 14:49:06.244120037 +0800
-@@ -1537,8 +1537,105 @@
++++ opencv/modules/imgproc/src/thresh.cpp	2026-07-02 10:51:32.607273061 +0800
+@@ -1537,8 +1537,107 @@
  
  }
  
@@ -3495,7 +3544,8 @@ diff -Naur org/opencv/modules/imgproc/src/thresh.cpp opencv/modules/imgproc/src/
 +    constexpr int neonStep = 4;  // 4 128/32
 +    constexpr int unrollFactor = 4;  // 循环展开因子
 +    constexpr int neontmp = neonStep * unrollFactor;
-+#pragma omp parallel for schedule(auto) num_threads(48)
++    const int nthreads = adaptiveNumThreads(src.rows, src.cols * src.channels());
++#pragma omp parallel for schedule(static) num_threads(nthreads)
 +    for (int i = 0; i <= len - neontmp; i += neontmp) {
 +        float32x4_t v_src0 = vld1q_f32(srcptr + i + 0 * neonStep);
 +        uint32x4_t v_mask0 = vcgtq_f32(v_src0, v_thresh);
@@ -3538,7 +3588,8 @@ diff -Naur org/opencv/modules/imgproc/src/thresh.cpp opencv/modules/imgproc/src/
 +    uint8x16_t v_thresh = vdupq_n_u8(uThresh);
 +    uint8x16_t v_maxval = vdupq_n_u8(uMaxval);
 +    constexpr int neonStep = 16;  // 16 128/8
-+#pragma omp parallel for num_threads(20)
++    const int nthreads = adaptiveNumThreads(src.rows, src.cols * src.channels());
++#pragma omp parallel for schedule(static) num_threads(nthreads)
 +    for (int i = 0; i <= len - neonStep; i += neonStep) {
 +        uint8x16_t v_src = vld1q_u8(srcptr + i);
 +        v_src = vcltq_u8(v_thresh, v_src);
