@@ -73,25 +73,39 @@ diff -Naur org/opencv/modules/core/src/arithm.cpp opencv/modules/core/src/arithm
 diff -Naur org/opencv/modules/core/src/convert.dispatch.cpp opencv/modules/core/src/convert.dispatch.cpp
 --- org/opencv/modules/core/src/convert.dispatch.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/convert.dispatch.cpp	2026-06-12 14:49:06.244120037 +0800
-@@ -245,8 +245,60 @@
+@@ -245,8 +245,80 @@
  }
  #endif
  
-+using ConvertToFunc = void (*)(const Mat &src, Mat &dst, float a);
++using ConvertToFunc = void (*)(const Mat &src, Mat &dst, float a, float b);
 +
-+static void inline cvt_32f8u(const Mat &_src, Mat &_dst, float a)
++static void inline cvt_32f8u(const Mat &_src, Mat &_dst, float a, float b)
 +{
 +    const int len = _src.total() * _src.channels();
 +    const float *src = (float*)_src.data;
 +    uchar *dst = _dst.data;
-+    // 已自动向量化
++    const int simdLen = len & ~7;
++    const float32x4_t va = vdupq_n_f32(a);
++    const float32x4_t vb = vdupq_n_f32(b);
++    const float32x4_t vzero = vdupq_n_f32(0.0f);
++    const float32x4_t vmaxValue = vdupq_n_f32(255.0f);
 +#pragma omp parallel for num_threads(16)
-+    for (int i = 0; i < len; i++) {
-+        dst[i] = static_cast<uchar>(src[i] * a);
++    for (int i = 0; i < simdLen; i += 8) {
++        const float32x4_t v0 = vmaxq_f32(
++            vzero, vminq_f32(vmaxValue, vfmaq_f32(vb, vld1q_f32(src + i), va)));
++        const float32x4_t v1 = vmaxq_f32(
++            vzero, vminq_f32(vmaxValue, vfmaq_f32(vb, vld1q_f32(src + i + 4), va)));
++        const uint16x8_t v16 = vcombine_u16(
++            vqmovn_u32(vcvtnq_u32_f32(v0)),
++            vqmovn_u32(vcvtnq_u32_f32(v1)));
++        vst1_u8(dst + i, vqmovn_u16(v16));
++    }
++    for (int i = simdLen; i < len; ++i) {
++        dst[i] = saturate_cast<uchar>(src[i] * a + b);
 +    }
 +}
 +
-+static void inline cvt_8u32f(const Mat &_src, Mat &_dst, float a)
++static void inline cvt_8u32f(const Mat &_src, Mat &_dst, float a, float b)
 +{
 +    const int len = _src.total() * _src.channels();
 +    const uchar *src = _src.data;
@@ -99,17 +113,21 @@ diff -Naur org/opencv/modules/core/src/convert.dispatch.cpp opencv/modules/core/
 +    // 已自动向量化
 +#pragma omp parallel for num_threads(16)
 +    for (int i = 0; i < len; i++) {
-+        dst[i] = static_cast<float>(src[i] * a);
++        dst[i] = static_cast<float>(src[i] * a + b);
 +    }
 +}
 +
-+static int kcv_convertTo(InputArray _src, OutputArray _dst, int type, double alpha)
++static int kcv_convertTo(InputArray _src, OutputArray _dst, int type, double alpha, double beta)
 +{
 +    if (_src.empty()) {
 +        return 1;
 +    }
 +    if (!((CV_MAT_DEPTH(_src.type()) == CV_8U && type == CV_32F) ||
 +        (CV_MAT_DEPTH(_src.type()) == CV_32F && type == CV_8U))) {
++        return 2;
++    }
++    Mat src = _src.getMat();
++    if (src.dims > 2 || !src.isContinuous()) {
 +        return 2;
 +    }
 +    int ddepth = CV_MAT_DEPTH(type);
@@ -119,16 +137,18 @@ diff -Naur org/opencv/modules/core/src/convert.dispatch.cpp opencv/modules/core/
 +    convertToTab[CV_32F][CV_8U] = cvt_32f8u;
 +    convertToTab[CV_8U][CV_32F] = cvt_8u32f;
 +    ConvertToFunc func = convertToTab[_src.depth()][type];
-+    Mat src = _src.getMat();
 +    Mat dst = _dst.getMat();
-+    func(_src.getMat(), dst, (float)alpha);
++    if (!dst.isContinuous()) {
++        return 2;
++    }
++    func(src, dst, (float)alpha, (float)beta);
 +    return 0;
 +}
 +
  void Mat::convertTo(OutputArray dst, int type_, double alpha, double beta) const
  {
 +    Mat _src = *this;
-+    int retcode = kcv_convertTo(_src, dst, type_, alpha);
++    int retcode = kcv_convertTo(_src, dst, type_, alpha, beta);
 +    if(retcode == 0 || retcode == 1)
 +        return;
      CV_INSTRUMENT_REGION();
