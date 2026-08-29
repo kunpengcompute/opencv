@@ -275,7 +275,7 @@ diff -Naur org/opencv/modules/core/src/count_non_zero.dispatch.cpp opencv/module
 diff -Naur org/opencv/modules/core/src/matrix_transform.cpp opencv/modules/core/src/matrix_transform.cpp
 --- org/opencv/modules/core/src/matrix_transform.cpp	2026-07-01 16:35:28.720550619 +0800
 +++ opencv/modules/core/src/matrix_transform.cpp	2026-06-12 14:49:06.244120037 +0800
-@@ -245,9 +245,135 @@
+@@ -245,9 +245,144 @@
  }
  #endif
  
@@ -359,18 +359,27 @@ diff -Naur org/opencv/modules/core/src/matrix_transform.cpp opencv/modules/core/
 +
 +static int kcv_transpose(InputArray _src, OutputArray _dst)
 +{
-+    Mat src = _src.getMat();
-+    _dst.create(src.cols, src.rows, src.type());
-+    Mat dst = _dst.getMat();
-+    // 输入参数检验
 +    if (_src.empty()) {
 +        return 1;
 +    }
++    if (_src.type() != CV_8U) {
++        return 2;
++    }
++    Mat src = _src.getMat();
 +    if (src.data == nullptr) {
 +        return 1;
 +    }
-+    if (src.type() != CV_8U) {
-+        return 2;
++    _dst.create(src.cols, src.rows, src.type());
++    Mat dst = _dst.getMat();
++    // 方阵原地: create 复用同一内存, src/dst 别名, 并行分块会竞态; 先备份源到独立副本再转置。
++    if (dst.data == src.data) {
++        Mat keep(src.rows, src.cols, src.type());
++        size_t rowBytes = (size_t)src.cols * src.elemSize();
++#pragma omp parallel for num_threads(10) schedule(static)
++        for (int r = 0; r < src.rows; r++) {
++            memcpy(keep.ptr(r), src.ptr(r), rowBytes);
++        }
++        src = keep;
 +    }
 +    int row = src.rows;
 +    int col = src.cols;
