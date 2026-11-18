@@ -45,11 +45,11 @@ OpenCV 是一个开源的计算机视觉库，提供丰富的图像和视频处�
 
 ## 环境部署
 
-鲲鹏OpenCV的环境部署详见[安装指南](./docs/zh/installation_guide.md)。
+鲲鹏OpenCV的环境部署详见《[安装指南](./docs/zh/installation_guide.md)》。
 
 ## 快速入门
 
-以mean函数为例，求图像各通道的平均值，提供开始入门的步骤，详见[快速入门](./docs/zh/quick_start.md)。
+以mean函数为例，求图像各通道的平均值，提供开始入门的步骤，详见《[快速入门](./docs/zh/quick_start.md)》。
 
 ## 功能介绍&特性介绍
 
@@ -94,7 +94,7 @@ OpenCV 是一个开源的计算机视觉库，提供丰富的图像和视频处�
 
 ## 学习文档
 
-详见[OpenCV中文文档](https://docs.opencv.ac.cn/4.10.0/)。
+详见《[OpenCV中文文档](https://docs.opencv.ac.cn/4.10.0/)》。
 
 ## License
 
