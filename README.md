@@ -4,8 +4,8 @@
 
 ## 最新消息
 
-* [2026.06.30]: 基于鲲鹏服务器的 OpenCV 历史函数优化回合代码仓，涉及函数包括：bitwise_and、bitwise_or、convertTo、copyMakeBorder、countNonZero、transpose、merge、cvtColor、erode、dilate、morphologyEx、remap、warpAffine、resize、contourArea、GaussianBlur、threshold。
-* [2026.03.30]: 基于鲲鹏服务器对开源 OpenCV 常用函数进行性能优化，涉及函数包括：erode、Canny、HoughLines、HoughCircles、norm、mean、determinant、completeSymm、eigen、moments、minAreaRect、connectedComponents、connectedComponentsWithStats、minMaxLoc、warpPerspective、rotate、perspectiveTransform、transform。
+* [2026-06-30]: 基于鲲鹏服务器的 OpenCV 历史函数优化回合代码仓，涉及函数包括：bitwise_and、bitwise_or、convertTo、copyMakeBorder、countNonZero、transpose、merge、cvtColor、erode、dilate、morphologyEx、remap、warpAffine、resize、contourArea、GaussianBlur、threshold。
+* [2026-03-30]: 基于鲲鹏服务器对开源 OpenCV 常用函数进行性能优化，涉及函数包括：erode、Canny、HoughLines、HoughCircles、norm、mean、determinant、completeSymm、eigen、moments、minAreaRect、connectedComponents、connectedComponentsWithStats、minMaxLoc、warpPerspective、rotate、perspectiveTransform、transform。
 
 ## 简介
 
@@ -41,7 +41,7 @@ OpenCV 是一个开源的计算机视觉库，提供丰富的图像和视频处�
 
 | GCC版本 |配套OpenCV版本 | 下载链接                                                     |
 | -------- |-------------- | ------------------------------------------------------------ |
-| 10.3.1   |4.10.0         | [OpenCV-V4.10.0下载链接](https://github.com/opencv/opencv/archive/refs/tags/4.10.0.zip) |
+| 10.3.1   |4.10.0         | [OpenCV 4.10.0 ](https://github.com/opencv/opencv/archive/refs/tags/4.10.0.zip) |
 
 ## 环境部署
 
@@ -94,7 +94,7 @@ OpenCV 是一个开源的计算机视觉库，提供丰富的图像和视频处�
 
 ## 学习文档
 
-详见《[OpenCV中文文档](https://docs.opencv.ac.cn/4.10.0/)》。
+详见[OpenCV中文文档](https://docs.opencv.ac.cn/4.10.0/)。
 
 ## License
 
