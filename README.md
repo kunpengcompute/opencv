@@ -41,7 +41,7 @@ OpenCV 是一个开源的计算机视觉库，提供丰富的图像和视频处�
 
 | GCC版本 |配套OpenCV版本 | 下载链接                                                     |
 | -------- |-------------- | ------------------------------------------------------------ |
-| 10.3.1   |4.10.0         | [OpenCV 4.10.0 ](https://github.com/opencv/opencv/archive/refs/tags/4.10.0.zip) |
+| 10.3.1   |4.10.0         | [OpenCV 4.10.0](https://github.com/opencv/opencv/archive/refs/tags/4.10.0.zip) |
 
 ## 环境部署
 
