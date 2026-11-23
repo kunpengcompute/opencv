@@ -1,6 +1,8 @@
 # 快速入门
 
-在进行快速入门前，请参考[安装指南](./installation_guide.md)完成鲲鹏优化版opencv的安装，如果已经安装，请忽略。
+本文档介绍鲲鹏优化版OpenCV的快速入门流程，演示通过Python与C++两种方式调用OpenCV计算图像各通道平均值，适用于已完成安装、需要快速验证图像处理能力的用户。
+
+在进行快速入门前，请参考《[安装指南](./installation_guide.md)》完成鲲鹏优化版opencv的安装，如果已经安装，请忽略。
 
 ## Python调用方式
 
@@ -22,7 +24,7 @@
     python3 quick_start.py
     ```
 
-## c++调用方式
+## C++调用方式
 
 1. 新建`quick_start.cpp`文件，并写入以下内容后，保存文件。
 
@@ -66,3 +68,9 @@
     g++ quick_start.cpp -o quick_start $(pkg-config --cflags --libs opencv4)
     ./quick_start
     ```
+    
+   ## 修订记录
+
+| 文档版本 | 发布日期 | 修改说明 |
+| --- | --- | --- |
+| 01 | 2026-06-30 | 第一次正式发布。 |
