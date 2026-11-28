@@ -15,15 +15,15 @@ OpenCV is an open-source computer vision library that provides a wide range of i
 ## Directory Structure
 
 ``` text
-├── docs/                  # Documentation
-    ├── en                 # English documentation
-        ├── deploy.md      # Environment deployment
-        ├── LICENSE        # Document license
-        ├── quick_start.md # Quick start
-├── LICENSE                # License description file
+├── docs/                                             # Documentation
+    ├── en                                            # English documentation
+        ├── installation_guide.md                     # Environment deployment
+        ├── LICENSE                                   # Document license
+        ├── quick_start.md                            # Quick start
+├── LICENSE                                           # License description file
 ├── 0001-opencv_4.10.0-optimize-core-v1.0.1.patch     # Optimization patch for the core module
 ├── 0002-opencv_4.10.0-optimize-imgproc-v1.0.1.patch  # Optimization patch for the imgproc module
-├── README.md              # Project introduction document
+└── README.md                                         # Project introduction document
 ```
 
 ## Release Notes
@@ -34,7 +34,7 @@ OpenCV is an open-source computer vision library that provides a wide range of i
 
 ## Environment Deployment
 
-For details about how to deploy the Kunpeng OpenCV environment, see [Kunpeng OpenCV Deployment Guide](./docs/en/deployment_guide.md).
+For details about how to deploy the Kunpeng OpenCV environment, see [Kunpeng OpenCV Deployment Guide](./docs/en/installation_guide.md).
 
 ## Quick Start
 
