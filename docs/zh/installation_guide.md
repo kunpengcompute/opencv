@@ -98,7 +98,7 @@
     -D CMAKE_SKIP_RPATH=ON \
     ```
 
-6. 验证OpenCV是否成功安装。设置环境变量PYTHONPATH，/home/opencv_install是OpenCV安装路径，python3.9是系统的python版本
+6. 验证OpenCV是否成功安装。设置环境变量PYTHONPATH，/home/opencv_install是OpenCV安装路径，PYTHONPATH中的Python版本需与第5步编译时使用的解释器版本保持一致，以下以python3.9为例
 
     ``` bash    
     export PYTHONPATH="/home/opencv_install/lib/python3.9/site-packages:$PYTHONPATH"
