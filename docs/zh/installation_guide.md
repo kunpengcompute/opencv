@@ -98,10 +98,11 @@
     -D CMAKE_SKIP_RPATH=ON \
     ```
 
-6. 验证OpenCV是否成功安装。设置环境变量PYTHONPATH，/home/opencv_install是OpenCV安装路径，PYTHONPATH中的Python版本需与第5步编译时使用的解释器版本保持一致，以下以python3.9为例
+6. 验证OpenCV是否成功安装。设置环境变量PYTHONPATH，/home/opencv_install是OpenCV安装路径，PYTHONPATH中的Python版本需与第5步编译时使用的解释器版本保持一致。以下命令会根据当前python3解释器自动拼接版本号，无需手工替换
 
     ``` bash    
-    export PYTHONPATH="/home/opencv_install/lib/python3.9/site-packages:$PYTHONPATH"
+    PYVER=$(python3 -c 'import sys; print("python%d.%d" % sys.version_info[:2])')
+    export PYTHONPATH="/home/opencv_install/lib/${PYVER}/site-packages:${PYTHONPATH}"
     python3 -c "import cv2; print(cv2.__version__)"
     ```
 
